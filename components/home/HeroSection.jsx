@@ -35,8 +35,7 @@ export default function HeroSection() {
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {/* Increased visual banner height on mobile without cropping bottles/text */}
-        <div className="relative w-full min-h-[248px] sm:min-h-0 flex flex-col justify-between overflow-hidden">
+        <div className="relative w-full min-h-[256px] sm:min-h-0 flex flex-col justify-between overflow-hidden">
           <div className="flex-1 flex items-center sm:block pt-5 pb-3 sm:py-0">
             <AnimatePresence mode="wait">
               <motion.div
@@ -62,8 +61,8 @@ export default function HeroSection() {
             </AnimatePresence>
           </div>
 
-          {/* Mobile Controls Bar (below banner image so arrows/dots never overlap bottles) */}
-          <div className="sm:hidden px-4 py-2.5 bg-white/85 backdrop-blur-sm border-t border-hairline/70 flex items-center justify-between gap-3">
+          {/* Mobile Controls Bar (below banner image so controls never cover bottles) */}
+          <div className="sm:hidden px-4 py-2.5 bg-white/90 backdrop-blur-sm border-t border-hairline/70 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={prev}
@@ -139,64 +138,40 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Editorial Headline & Dual CTAs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_LUXURY }}
-              className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-olive font-semibold"
-            >
-              Equitia • Balanced Care for Everyday Skin
-            </motion.p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.06, ease: EASE_LUXURY }}
-              className="font-serif text-3xl sm:text-5xl lg:text-[54px] font-medium text-ink leading-[1.08] tracking-tight"
-            >
-              Skincare That Understands{" "}
-              <span className="italic font-normal text-olive">Your Skin.</span>
-            </motion.h1>
-          </div>
-
-          <div className="lg:col-span-5 space-y-4 sm:space-y-5">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: EASE_LUXURY }}
-              className="text-sm sm:text-base text-ink-secondary leading-relaxed"
-            >
+      {/* Balanced Editorial Brand Bar (complements banner without competing headline) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE_LUXURY }}
+          className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-8"
+        >
+          <div className="space-y-1 max-w-2xl">
+            <h1 className="font-serif text-[22px] sm:text-[26px] font-medium text-ink tracking-tight leading-snug">
+              Skincare That Understands Your Skin.
+            </h1>
+            <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
               Thoughtfully crafted skincare solutions for balanced,
-              healthy-looking skin. Discover a routine that feels right for
-              you.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.18, ease: EASE_LUXURY }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
-            >
-              <Link
-                href="/shop"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-olive text-ivory text-sm font-medium rounded-sm hover:bg-olive-hover transition-colors"
-              >
-                Explore Products
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/skin-concerns"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white border border-ink/20 text-ink text-sm font-medium rounded-sm hover:bg-beige transition-colors"
-              >
-                Discover Your Skin Solution
-              </Link>
-            </motion.div>
+              healthy-looking skin. Discover a routine that feels right for you.
+            </p>
           </div>
-        </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 shrink-0">
+            <Link
+              href="/shop"
+              className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 sm:py-3 bg-olive text-ivory text-xs sm:text-sm font-medium rounded-sm hover:bg-olive-hover transition-colors whitespace-nowrap"
+            >
+              Explore Products
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </Link>
+            <Link
+              href="/skin-concerns"
+              className="inline-flex items-center justify-center px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white border border-ink/20 text-ink text-xs sm:text-sm font-medium rounded-sm hover:bg-beige transition-colors whitespace-nowrap"
+            >
+              Skin Solutions
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
