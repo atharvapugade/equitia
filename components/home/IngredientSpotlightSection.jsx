@@ -41,11 +41,11 @@ export default function IngredientSpotlightSection() {
           </Link>
         </RevealSection>
 
-        {/* Horizontal Pill Navigation */}
+        {/* Horizontal Pill Navigation (2-col grid on mobile, inline pills on sm+) */}
         <div
           role="tablist"
           aria-label="Core skincare ingredients"
-          className="flex flex-wrap gap-2.5 mb-8"
+          className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-2.5 mb-7 sm:mb-8"
         >
           {INGREDIENTS.map((ing) => {
             const active = ing.slug === current.slug;
@@ -56,7 +56,9 @@ export default function IngredientSpotlightSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveSlug(ing.slug)}
-                className={`px-4 py-2.5 text-xs sm:text-sm font-medium rounded-sm border transition-colors ${
+                className={`px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium rounded-sm border transition-colors text-center ${
+                  ing.slug === "vitamin-c" ? "col-span-2 sm:col-span-1" : ""
+                } ${
                   active
                     ? "bg-olive text-ivory border-olive"
                     : "bg-ivory text-ink border-hairline hover:border-olive/50"

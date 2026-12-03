@@ -33,9 +33,9 @@ export default function SkinConcernSection() {
           </p>
         </RevealSection>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Interactive Concern Selector List */}
-          <div className="lg:col-span-5 flex flex-col gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Interactive Concern Selector: clean 2-col grid on mobile, vertical list on desktop */}
+          <div className="lg:col-span-5 grid grid-cols-2 lg:flex lg:flex-col gap-2">
             {SKIN_CONCERNS.map((concern, index) => {
               const isActive = concern.slug === activeConcern.slug;
               return (
@@ -43,18 +43,20 @@ export default function SkinConcernSection() {
                   key={concern.slug}
                   type="button"
                   onClick={() => setActiveSlug(concern.slug)}
-                  className={`text-left px-5 py-4 rounded-sm border transition-all duration-200 flex items-center justify-between gap-4 ${
+                  className={`text-left px-3.5 py-3 sm:px-5 sm:py-4 rounded-sm border transition-all duration-200 flex items-center justify-between gap-2 sm:gap-4 ${
+                    concern.slug === "dark-spots-pigmentation" ? "col-span-2 lg:col-span-1" : ""
+                  } ${
                     isActive
                       ? "bg-white border-olive shadow-[0_6px_20px_rgba(27,30,27,0.04)]"
-                      : "bg-white/50 border-hairline hover:bg-white"
+                      : "bg-white/60 border-hairline hover:bg-white"
                   }`}
                 >
-                  <div>
-                    <span className="text-[11px] uppercase tracking-[0.16em] text-ink-muted block">
+                  <div className="min-w-0">
+                    <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-ink-muted block truncate">
                       0{index + 1} · {concern.shortLabel}
                     </span>
                     <span
-                      className={`font-serif text-xl sm:text-2xl font-medium mt-0.5 block ${
+                      className={`font-serif text-base sm:text-xl lg:text-2xl font-medium mt-0.5 block truncate ${
                         isActive ? "text-olive" : "text-ink"
                       }`}
                     >
@@ -62,7 +64,7 @@ export default function SkinConcernSection() {
                     </span>
                   </div>
                   <ArrowRight
-                    className={`w-4 h-4 shrink-0 transition-transform ${
+                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform ${
                       isActive
                         ? "text-olive translate-x-0.5"
                         : "text-ink-muted"

@@ -13,7 +13,7 @@ export default function AboutPage() {
   return (
     <div className="bg-ivory min-h-screen">
       {/* Studio Banner */}
-      <section className="relative h-44 sm:h-64 lg:h-72 border-b border-hairline overflow-hidden bg-white">
+      <section className="relative h-52 sm:h-64 lg:h-72 border-b border-hairline overflow-hidden bg-white">
         <Image
           src="/images/og/page-banner.jpg"
           alt="Equitia clinical skincare laboratory shelves"

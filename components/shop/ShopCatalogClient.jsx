@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, PRODUCTS } from "@/data/products";
 import { SKIN_CONCERNS } from "@/data/ingredients";
 import ProductCard from "@/components/product/ProductCard";
@@ -17,6 +17,7 @@ export default function ShopCatalogClient({
   const [concern, setConcern] = useState(initialConcern);
   const [sort, setSort] = useState("featured");
   const [query, setQuery] = useState("");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const syncUrl = (nextCat, nextConcern) => {
     setCategory(nextCat);
@@ -56,132 +57,239 @@ export default function ShopCatalogClient({
     return list;
   }, [category, concern, sort, query]);
 
+  const activeFilterCount =
+    (category !== "all" ? 1 : 0) + (concern !== "all" ? 1 : 0);
+
   const hasActiveFilters =
-    category !== "all" || concern !== "all" || query.trim() !== "" || sort !== "featured";
+    activeFilterCount > 0 || query.trim() !== "" || sort !== "featured";
+
+  const activeCategoryName = CATEGORIES.find((c) => c.slug === category)?.name;
+  const activeConcernName = SKIN_CONCERNS.find((c) => c.slug === concern)?.name;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Filter & Search Toolbar */}
-      <div className="bg-white border border-hairline rounded-sm p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="bg-white border border-hairline rounded-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
+        {/* Row 1: Search + Mobile 50/50 Filter/Sort Bar + Desktop Meta */}
+        <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-center md:justify-between">
+          {/* Search Input */}
+          <div className="relative w-full md:flex-1 md:max-w-md">
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by product or active ingredient..."
+              placeholder="Search product or active ingredient..."
               aria-label="Filter products"
-              className="w-full h-10 pl-10 pr-4 bg-ivory border border-hairline rounded-sm text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-olive"
+              className="w-full h-11 pl-10 pr-4 bg-ivory border border-hairline rounded-sm text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-olive"
             />
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-4">
-            <span className="text-xs text-ink-secondary">
-              Showing <strong className="text-ink">{filteredProducts.length}</strong>{" "}
-              of {PRODUCTS.length} products
-            </span>
+          {/* Mobile 2-Column Aligned Filter Toggle + Sort Select */}
+          <div className="grid grid-cols-2 gap-2.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-expanded={mobileFiltersOpen}
+              className={`h-11 px-3.5 rounded-sm border text-xs font-medium flex items-center justify-between gap-2 transition-colors ${
+                mobileFiltersOpen || activeFilterCount > 0
+                  ? "bg-sage/60 border-olive text-olive"
+                  : "bg-ivory border-hairline text-ink"
+              }`}
+            >
+              <span className="inline-flex items-center gap-2 truncate">
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-olive text-ivory text-[10px] leading-none">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                  mobileFiltersOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-ink-muted" />
+            <div className="relative">
+              <ArrowUpDown className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
                 aria-label="Sort products"
-                className="h-10 px-3 bg-ivory border border-hairline rounded-sm text-xs sm:text-sm text-ink focus:outline-none focus:border-olive"
+                className="w-full h-11 pl-8 pr-6 bg-ivory border border-hairline rounded-sm text-xs font-medium text-ink focus:outline-none focus:border-olive appearance-none"
               >
                 <option value="featured">Sort: Featured</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
               </select>
+              <ChevronDown className="w-3.5 h-3.5 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          </div>
+
+          {/* Desktop Sort & Count */}
+          <div className="hidden md:flex items-center justify-end gap-4">
+            <span className="text-xs text-ink-secondary whitespace-nowrap">
+              Showing <strong className="text-ink">{filteredProducts.length}</strong>{" "}
+              of {PRODUCTS.length} products
+            </span>
+
+            <div className="relative">
+              <SlidersHorizontal className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                aria-label="Sort products"
+                className="h-11 pl-9 pr-8 bg-ivory border border-hairline rounded-sm text-sm text-ink focus:outline-none focus:border-olive appearance-none"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         </div>
 
-        {/* Category Pills */}
-        <div className="space-y-2.5 pt-3 border-t border-hairline">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-            Category
-          </p>
-          <div className="flex flex-wrap gap-2">
+        {/* Mobile Status & Active Chips Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline md:hidden text-xs">
+          <span className="text-ink-secondary">
+            Showing <strong className="text-ink">{filteredProducts.length}</strong>{" "}
+            of {PRODUCTS.length} products
+          </span>
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => syncUrl("all", concern)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors ${
-                category === "all"
-                  ? "bg-olive text-ivory border-olive"
-                  : "bg-ivory text-ink border-hairline hover:border-olive/50"
-              }`}
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 font-medium text-olive hover:underline underline-offset-4"
             >
-              All Categories
+              <X className="w-3.5 h-3.5" />
+              Reset all
             </button>
-            {CATEGORIES.map((cat) => (
+          )}
+        </div>
+
+        {(activeCategoryName || activeConcernName) && !mobileFiltersOpen && (
+          <div className="flex flex-wrap gap-2 md:hidden">
+            {activeCategoryName && (
               <button
-                key={cat.slug}
                 type="button"
-                onClick={() => syncUrl(cat.slug, concern)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors ${
-                  category === cat.slug
+                onClick={() => syncUrl("all", concern)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-olive text-ivory text-xs rounded-sm"
+              >
+                <span>{activeCategoryName}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+            {activeConcernName && (
+              <button
+                type="button"
+                onClick={() => syncUrl(category, "all")}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-ink text-ivory text-xs rounded-sm"
+              >
+                <span>{activeConcernName}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Filter Grids: Always visible on md+, collapsible on mobile with clean 2-col grid alignment */}
+        <div
+          className={`${
+            mobileFiltersOpen ? "block" : "hidden"
+          } md:block space-y-5 pt-3 md:border-t md:border-hairline`}
+        >
+          {/* Category Grid / Pills */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-ink-muted font-medium">
+                Category
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="hidden md:inline-flex items-center gap-1 text-xs font-medium text-olive hover:underline underline-offset-4"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Reset all
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => syncUrl("all", concern)}
+                className={`h-10 sm:h-auto px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors text-center truncate ${
+                  category === "all"
                     ? "bg-olive text-ivory border-olive"
                     : "bg-ivory text-ink border-hairline hover:border-olive/50"
                 }`}
               >
-                {cat.name}
+                All Categories
               </button>
-            ))}
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => syncUrl(cat.slug, concern)}
+                  className={`h-10 sm:h-auto px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors text-center truncate ${
+                    category === cat.slug
+                      ? "bg-olive text-ivory border-olive"
+                      : "bg-ivory text-ink border-hairline hover:border-olive/50"
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Skin Concern Pills */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+          {/* Skin Concern Grid / Pills */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-ink-muted font-medium">
               Skin Concern
             </p>
-            {hasActiveFilters && (
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
               <button
                 type="button"
-                onClick={clearFilters}
-                className="inline-flex items-center gap-1 text-xs font-medium text-olive hover:underline underline-offset-4"
-              >
-                <X className="w-3.5 h-3.5" />
-                Reset all
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => syncUrl(category, "all")}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors ${
-                concern === "all"
-                  ? "bg-ink text-ivory border-ink"
-                  : "bg-ivory text-ink-secondary border-hairline hover:border-ink/40"
-              }`}
-            >
-              All Concerns
-            </button>
-            {SKIN_CONCERNS.map((c) => (
-              <button
-                key={c.slug}
-                type="button"
-                onClick={() => syncUrl(category, c.slug)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors ${
-                  concern === c.slug
+                onClick={() => syncUrl(category, "all")}
+                className={`h-10 sm:h-auto px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors text-center truncate ${
+                  concern === "all"
                     ? "bg-ink text-ivory border-ink"
                     : "bg-ivory text-ink-secondary border-hairline hover:border-ink/40"
                 }`}
               >
-                {c.name}
+                All Concerns
               </button>
-            ))}
+              {SKIN_CONCERNS.map((c) => (
+                <button
+                  key={c.slug}
+                  type="button"
+                  onClick={() => syncUrl(category, c.slug)}
+                  className={`h-10 sm:h-auto px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-sm border transition-colors text-center truncate ${
+                    c.slug === "dark-spots-pigmentation" ? "col-span-2 sm:col-span-1" : ""
+                  } ${
+                    concern === c.slug
+                      ? "bg-ink text-ivory border-ink"
+                      : "bg-ivory text-ink-secondary border-hairline hover:border-ink/40"
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Product Grid */}
       {filteredProducts.length === 0 ? (
-        <div className="bg-white border border-hairline rounded-sm p-12 text-center space-y-4">
+        <div className="bg-white border border-hairline rounded-sm p-10 sm:p-12 text-center space-y-4">
           <p className="font-serif text-2xl text-ink">
             No products matched your selected filters
           </p>
@@ -198,7 +306,7 @@ export default function ShopCatalogClient({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -12,7 +12,7 @@ export const metadata = {
 export default function ContactPage() {
   return (
     <div className="bg-ivory min-h-screen">
-      <section className="relative h-36 sm:h-52 border-b border-hairline overflow-hidden bg-white">
+      <section className="relative h-48 sm:h-56 border-b border-hairline overflow-hidden bg-white">
         <Image
           src="/images/og/page-banner.jpg"
           alt="Equitia clinical skincare studio"
