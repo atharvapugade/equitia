@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #FAF9F6;
+  --bg-white: #FFFFFF;
+  --bg-beige: #F2EEE8;
+  --bg-sage: #E6EBE5;
+  --accent-olive: #2C3E30;
+  --accent-olive-hover: #1F2D22;
+  --accent-olive-muted: #556B5B;
+  --ink-primary: #1B1E1B;
+  --ink-secondary: #5C615B;
+  --ink-muted: #7C807A;
+  --border-hairline: #E4DFD7;
+}
+
+@theme inline {
+  --color-ivory: var(--bg-ivory);
+  --color-beige: var(--bg-beige);
+  --color-sage: var(--bg-sage);
+  --color-olive: var(--accent-olive);
+  --color-olive-hover: var(--accent-olive-hover);
+  --color-olive-muted: var(--accent-olive-muted);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--border-hairline);
+
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Cormorant Garamond Variable", ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #2C3E30;
+  color: #FAF9F6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
