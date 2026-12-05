@@ -1,53 +1,18 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-const SESSION_KEY = "equitia_intro_seen_v2";
-const INTRO_EVENT = "equitia-intro-change";
 const DURATION_MS = 2800;
 const EXIT_MS = 750;
 
-function subscribeIntro(cb) {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener(INTRO_EVENT, cb);
-  return () => window.removeEventListener(INTRO_EVENT, cb);
-}
-
-function getIntroSnapshot() {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.sessionStorage.getItem(SESSION_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function getIntroServerSnapshot() {
-  return false;
-}
-
-function markIntroSeen() {
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, "1");
-    window.dispatchEvent(new Event(INTRO_EVENT));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 export default function IntroPreloader() {
-  const seen = useSyncExternalStore(
-    subscribeIntro,
-    getIntroSnapshot,
-    getIntroServerSnapshot
-  );
-
+  const [dismissed, setDismissed] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const shouldShow = !seen;
+  const shouldShow = !dismissed;
 
   useEffect(() => {
     if (!shouldShow) return;
@@ -73,7 +38,7 @@ export default function IntroPreloader() {
         setExiting(true);
         exitTimer = window.setTimeout(() => {
           document.body.style.overflow = prevOverflow;
-          markIntroSeen();
+          setDismissed(true);
         }, EXIT_MS);
       }
     };
@@ -206,7 +171,7 @@ export default function IntroPreloader() {
         {/* Subtle Skip Trigger */}
         <button
           type="button"
-          onClick={markIntroSeen}
+          onClick={() => setDismissed(true)}
           className="mt-4 text-[10px] uppercase tracking-[0.2em] text-ink-muted hover:text-olive transition-colors py-1.5 px-3"
         >
           Skip Intro →
