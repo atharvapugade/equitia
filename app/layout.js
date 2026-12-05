@@ -3,6 +3,7 @@ import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
 import Providers from "@/components/layout/Providers";
+import IntroPreloader from "@/components/layout/IntroPreloader";
 import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-ivory text-ink overflow-x-clip">
         <Providers>
+          <IntroPreloader />
           <AnnouncementBar />
           <Header />
           <main className="flex-1">{children}</main>
